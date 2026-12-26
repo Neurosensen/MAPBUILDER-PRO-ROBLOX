@@ -101,6 +101,21 @@ StudLight.presets = {
 		Grade = { Brightness = 0.01, Contrast = 0.1, Saturation = 0.08, TintColor = RGB(232, 238, 255) },
 		Clouds = { Cover = 0.45, Density = 0.3, Color = RGB(120, 136, 196) },
 	},
+	-- under the surface: light only from above, and the far end lost in blue-green
+	reef = {
+		elevation = 68, clock = 12.5, backdrop = "haze",
+		Lighting = {
+			Brightness = 2.6, ExposureCompensation = 0.1, ShadowSoftness = 0.6,
+			Ambient = RGB(34, 74, 92), OutdoorAmbient = RGB(62, 122, 140),
+			ColorShift_Top = RGB(10, 40, 40), ColorShift_Bottom = RGB(0, 10, 20),
+			EnvironmentDiffuseScale = 0.5, EnvironmentSpecularScale = 0.2,
+		},
+		Atmosphere = { Density = 0.5, Offset = 0, Haze = 2, Glare = 0, Color = RGB(74, 170, 184), Decay = RGB(18, 70, 104), StartDistance = 25 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 1.05 },
+		SunRays = { Intensity = 0.05, Spread = 1 },
+		Grade = { Brightness = 0.01, Contrast = 0.1, Saturation = 0.1, TintColor = RGB(226, 250, 250) },
+		Clouds = { Cover = 0, Density = 0, Color = RGB(90, 170, 184) },
+	},
 	-- almost no sky light, thick teal air: signs, windows and lamps do all the work
 	neon = {
 		elevation = 48, clock = 0.4, moon = true, backdrop = "haze",

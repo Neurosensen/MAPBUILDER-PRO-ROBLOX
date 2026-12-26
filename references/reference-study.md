@@ -73,6 +73,7 @@ What to take from it:
 - **Palette changes by place.** One location, one owner hue. The change of hue tells the player they have arrived somewhere new.
 - **Depth is a ladder.** Far layers take the haze colour and are the palest; near layers go almost black. The subject stands where the two meet.
 - **Every light has a reason.** You can point at the lamp, see its cone, and see its spill on the ground.
+- **Water moves in few frames.** Step through a loop and count: three or four poses, about ten a second.
 - **One loud thing per place**: one sign, one red machine.
 
 A side-on game is just as useful as a 3D one for this. You are borrowing its colour, light and layering, not its camera.

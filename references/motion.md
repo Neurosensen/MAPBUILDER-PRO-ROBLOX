@@ -26,6 +26,7 @@ require(game:GetService("ReplicatedStorage"):WaitForChild("StudMotion")).start()
 | Boat, floating rock | `kit:bob(m, 0.3, 4)` |
 | Tram, lift, cart | `kit:shuttle(m, distance, seconds, pause)`; hide both ends behind something |
 | Bad neon | `kit:flicker(sign)`, one per street |
+| Falling and running water, foam, fish | made by `kit:waterfall`, `kit:stream`, `kit:fish`; see `water.md` |
 | Leaves | `kit:drift{}` with 30 to 50 |
 
 A model turns about its pivot, so set it where the hinge is: `kit:model("Wheel", hubCFrame)`, `kit:model("Sign", hookCFrame)`. Trees and lanterns from the kit already have it in the right place.

@@ -15,7 +15,7 @@ here = (string.gsub(here, '^%[string "', ""))
 local scripts, assets = here .. "/..", here .. "/../../assets"
 
 local function sources(parent, starter)
-	for _, name in { "StudKit", "StudCity", "StudLight", "StudMotion" } do
+	for _, name in { "StudKit", "StudCity", "StudWater", "StudLight", "StudMotion" } do
 		local m = roblox.Instance.new("ModuleScript")
 		m.Name = name
 		m.Source = fs.readFile(scripts .. "/" .. name .. ".luau")

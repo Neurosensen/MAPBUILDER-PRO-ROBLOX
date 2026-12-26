@@ -111,7 +111,7 @@ for _, name in {
 	env[name] = roblox[name]
 end
 
-for _, name in { "StudKit", "StudCity", "StudLight", "StudMotion" } do
+for _, name in { "StudKit", "StudCity", "StudWater", "StudLight", "StudMotion" } do
 	local mod = Instance.new("ModuleScript")
 	mod.Name = name
 	mod.Source = fs.readFile(kitDir .. "/" .. name .. ".luau")
@@ -263,6 +263,35 @@ local function addMover(model, parent)
 		end
 		return
 	end
+	if StudMotion.SWARMS[kind] then
+		local parts = StudMotion.swarm(model)
+		local out = { kind = kind, rest = pose7(pivot), parts = {}, each = {}, name = model.Name, period = a.Period, steps = a.Steps,
+			move = a.Move and vec(a.Move), gravity = a.Gravity, from = a.From, reach = a.Reach }
+		if kind == "flow" then
+			out.frames = {}
+			for _, cf in StudMotion.pathFrames(a) do
+				for _, v in pose7(cf) do table.insert(out.frames, v) end
+			end
+		end
+		for _, p in parts do
+			readPart(p, nil, out.parts)
+			local v = p:GetAttribute("V") or Vector3.zero
+			for _, n in { p:GetAttribute("U") or 0, p:GetAttribute("X") or 0, p:GetAttribute("Y") or 0, v.X, v.Y, v.Z } do table.insert(out.each, r2(n)) end
+		end
+		table.insert(scene.movers, out)
+		return
+	end
+	if kind == "follow" then
+		local at, length = StudMotion.follower(a)
+		local frames, count = {}, math.clamp(math.floor(length * 10), 24, 600)
+		for f = 0, count - 1 do
+			for _, v in pose7(at(f / count * length)) do table.insert(frames, v) end
+		end
+		local id = #scene.movers
+		table.insert(scene.movers, { kind = "track", rest = pose7(pivot), frames = frames, length = length, steps = a.Steps, parts = {}, name = model.Name })
+		walk(model, id)
+		return
+	end
 	local id = #scene.movers
 	table.insert(scene.movers, {
 		kind = kind, rest = pose7(pivot), parent = parent, parts = {}, name = model.Name,
@@ -353,6 +382,12 @@ if cam then
 end
 fs.writeFile(outDir .. "/place.rbxl", roblox.serializePlace(game))
 
+for _, d in workspace:GetDescendants() do
+	if d:HasTag("StudSwim") then
+		print("to make the pools swimmable, run this once in Studio too: require(game.ReplicatedStorage.StudWater)(require(game.ReplicatedStorage.StudKit)).fillWater(workspace)")
+		break
+	end
+end
 local n = 0
 for _, m in scene.movers do n += #m.parts / 15 end
 if startDistance > 0 then

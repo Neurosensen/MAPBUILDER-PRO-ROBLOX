@@ -15,7 +15,7 @@ Openings are cut out of the core as well, arch included, so a doorway you can se
 Set it once for the whole kit (`StudKit.new{ collision = ... }`) or per wall, tower or house.
 
 **Solid without asking:** ground, stairs, floor boards, paving, doors and window panes, trunks, crates, barrels, rocks, fence lines, stall counters, posts.
-**Never solid:** leaves, trims, tufts, signs, rivets, clouds, pipes.
+**Never solid:** water and everything floating on it, leaves, trims, tufts, signs, rivets, clouds, pipes.
 
 Custom builds need their own core: one box with `{ collide = true, plain = true }`, in the deepest shade if the seams should show it, or `transparency = 1` if not. Steps of 1 stud need nothing; characters walk up them.
 

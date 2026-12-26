@@ -34,6 +34,7 @@ StudLight.apply("golden", { view = view, key = "back-left", elevation = 33, focu
 | `dusk` | magenta sky, teal shade, lamps on | harbours, endings |
 | `night` | moonlit blue, warm windows | villages after dark |
 | `neon` | almost no sky light, thick teal air | signs, alleys, dioramas |
+| `reef` | light only from above, thick blue-green distance | scenes under water |
 | `StudLight.mood("#E08A35", { depth = 0.4 })` | one hue owns everything | mines, deserts, factories, dream places |
 
 Each sets the sun, sky fill, haze, bloom, sun rays, grade and clouds together, because they only look right as a set. Change single values with `set = { ... }`. The rule inside every one: **lit faces go warm, shaded faces go cool, haze takes the sun's colour.**

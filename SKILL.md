@@ -1,6 +1,6 @@
 ---
 name: stud-world-builder
-description: "Builds Roblox worlds in the low-poly studs look: walls, houses, cliffs, forests, night streets and props made of many small 1:1 and 16:9 blocks, shaded inside colour families, with switchable collision, cinematic lighting, light beams, dust and block animation. Use this whenever someone wants a Roblox map, environment, building, diorama or prop that is low-poly, studded, blocky, voxel, toy-brick or 'pixelated 3D', or says their build looks flat, plain, too pixelated or like one big part, or needs curves. Also use it when they share a picture or video and want a blocky world with that mood or palette, when they ask about palettes, sun direction, light shafts, neon or atmosphere for a blocky build, or want blocks that assemble, sway or walk, even if they never say 'studs'. Works live in Roblox Studio through its MCP server, or writes .rbxm and .rbxl files without Studio. Not for realistic PBR scenes, 2D pixel art, or Roblox scripting with no visual side."
+description: "Builds Roblox worlds in the low-poly studs look: walls, houses, cliffs, forests, waterfalls, ponds, underwater scenes, night streets and props made of many small 1:1 and 16:9 blocks, shaded inside colour families, with switchable collision, cinematic lighting, light beams, dust and block animation. Use this whenever someone wants a Roblox map, environment, building, diorama or prop that is low-poly, studded, blocky, voxel, toy-brick or 'pixelated 3D', or says their build looks flat, plain, too pixelated or like one big part, or needs curves. Also use it when they share a picture or video and want a blocky world with that mood or palette, when they ask about palettes, sun direction, light shafts, neon, water or atmosphere for a blocky build, or want blocks that assemble, sway or walk, even if they never say 'studs'. Works live in Roblox Studio through its MCP server, or writes .rbxm and .rbxl files without Studio. Not for realistic PBR scenes, 2D pixel art, or Roblox scripting with no visual side."
 ---
 
 # Stud World Builder
@@ -18,7 +18,7 @@ Keep these six in mind; every step below serves one of them.
 5. **Square pieces, round lines.** Nothing but right angles gets boring. Keep the blocks square and bend some of the big lines they make: the path, a bridge, one roof. A few truly smooth things, such as lamp globes, are the accent.
 6. **Looks and collision are separate.** Blocks are decoration in front of a dark core. The core is the mortar you see in the seams and the only thing players touch, unless you ask for more.
 
-The code that does this is `scripts/StudKit.luau` (blocks, buildings, ground, plants, props, walkers), `StudCity.luau` (streets, signs, machinery), `StudLight.luau` (light presets) and `StudMotion.luau` (client animation). They are long. Learn the calls from `references/kit-api.md` instead of reading the sources, and open a source only to change it. Paths on this page start at this skill's folder.
+The code that does this is `scripts/StudKit.luau` (blocks, buildings, ground, plants, props, walkers), `StudCity.luau` (streets, signs, machinery), `StudWater.luau` (falls, ponds, streams, life under the surface), `StudLight.luau` (light presets) and `StudMotion.luau` (client animation). They are long. Learn the calls from `references/kit-api.md` instead of reading the sources, and open a source only to change it. Paths on this page start at this skill's folder.
 
 ## Workflow
 
@@ -70,7 +70,7 @@ Go from large to small: trims (plinth, quoins, cap, frames), then ledges and pat
 StudLight.apply("golden", { view = view, key = "back-left", elevation = 33, focus = focus })
 ```
 
-Presets: `golden`, `noon`, `mist`, `dusk`, `night`, `neon`. For a place owned by a single hue, use `StudLight.mood(colour, { depth = 0.4 })` with `StudKit.harmonise`. Everything that glows needs three things: a fixture you can point at, a Neon block, and a real light that colours the blocks beside it, since Neon lights nothing by itself. Then add two or three shafts and one box of dust. `references/light.md` has the fixes for flat, grey, washed out and too dark.
+Presets: `golden`, `noon`, `mist`, `dusk`, `night`, `neon`, `reef`. For a place owned by a single hue, use `StudLight.mood(colour, { depth = 0.4 })` with `StudKit.harmonise`. Everything that glows needs three things: a fixture you can point at, a Neon block, and a real light that colours the blocks beside it, since Neon lights nothing by itself. Then add two or three shafts and one box of dust. `references/light.md` has the fixes for flat, grey, washed out and too dark.
 
 ### 6. Give it a little movement
 
@@ -93,6 +93,7 @@ Do this at least twice. The first render is never the good one.
 local RS = game:GetService("ReplicatedStorage")
 local StudKit, StudLight = require(RS.StudKit), require(RS.StudLight)
 -- require(RS.StudCity)(StudKit)      -- streets, signs, buildings, pipes
+-- require(RS.StudWater)(StudKit)     -- waterfalls, ponds, streams, fish
 
 local focus = Vector3.new(0, 9, -2)
 local view = CFrame.lookAt(Vector3.new(-30, 31, 66), focus)
@@ -133,6 +134,7 @@ Conventions: units are studs, a player is about 5 tall, `at` is the bottom centr
 | Reading a picture or video, writing the plan | `references/reference-study.md` |
 | Block sizes, trims, custom shapes | `references/blocks.md` |
 | Curved paths, walls, bridges, domes; when a build feels too pixelated | `references/curves.md` |
+| Any water: ponds, falls, streams, swimming, under the surface | `references/water.md` |
 | Palettes, shading an area, one-hue places | `references/colour.md` |
 | Sun, haze, lamps, shafts, night, tuning table | `references/light.md` |
 | Composition, paths, dioramas | `references/layout.md` |
@@ -145,6 +147,8 @@ Finished scenes to learn from. The comment at the top of each says what to notic
 - `examples/first_island.luau`: small and sunny, start here
 - `examples/snow_ramen.luau`: one small building at night, with custom pieces
 - `examples/moon_garden.luau`: curves, with a winding path, a bridge and a round house
+- `examples/koi_falls.luau`: a two-step waterfall into a pond cut open at the front
+- `examples/sunken_gate.luau`: a scene entirely under water
 - `examples/coral_gorge.luau`: a walk-through place with a mill and a walking machine
 - `examples/lantern_quay.luau`: a night diorama with signs, a tram and reflections
 

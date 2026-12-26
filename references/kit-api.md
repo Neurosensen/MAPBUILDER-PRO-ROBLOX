@@ -7,7 +7,7 @@ Every call, with defaults. Shared rules first:
 - Most calls take `name`, and `seed` to re-roll just that object. Without a seed the roll comes from the position.
 - Builders return the Model unless noted. Everything lands in one Folder, `kit.root`.
 
-**Contents:** [Setup](#setup) · [Colour](#colour) · [Blocks](#blocks) · [Walls and openings](#walls-and-openings) · [Buildings](#buildings) · [Curves](#curves) · [Ground](#ground) · [Plants and rocks](#plants-and-rocks) · [Props](#props) · [Light and air](#light-and-air) · [Motion](#motion) · [Walkers](#walkers) · [Finish](#finish) · [StudCity](#studcity) · [StudLight](#studlight) · [StudMotion](#studmotion)
+**Contents:** [Setup](#setup) · [Colour](#colour) · [Blocks](#blocks) · [Walls and openings](#walls-and-openings) · [Buildings](#buildings) · [Curves](#curves) · [Ground](#ground) · [Plants and rocks](#plants-and-rocks) · [Props](#props) · [Light and air](#light-and-air) · [Motion](#motion) · [Walkers](#walkers) · [Finish](#finish) · [StudCity](#studcity) · [StudWater](#studwater) · [StudLight](#studlight) · [StudMotion](#studmotion)
 
 ## Setup
 
@@ -15,6 +15,7 @@ Every call, with defaults. Shared rules first:
 local RS = game:GetService("ReplicatedStorage")
 local StudKit = require(RS.StudKit)
 require(RS.StudCity)(StudKit)          -- optional; adds the city calls
+require(RS.StudWater)(StudKit)         -- optional; adds the water calls
 local StudLight = require(RS.StudLight)
 ```
 
@@ -231,6 +232,28 @@ For things on walls, `at` is the point on the wall, facing out. Pieces made of o
 | `kit:vending{}` | `at`, `family = "cloth"`, `glow = "cyan"` |
 | `kit:steam{}` | `at`, `size = 1`, `opacity = 0.12`, `rise = 2.5`, `color` |
 | `kit:mirror{}` | `y` (water level), `depth = 24`, `dim = 0.45`, `within = { x0, x1, z0, z1 }`. Upside-down copies of glowing blocks. Call it last; it needs see-through water with nothing solid under it, and a `well` on the slab |
+
+## StudWater
+
+Adds the families `foam deep weed pad koi coral`. For anything on water, `at` is on the surface. How to use these well: `water.md`.
+
+| Call | Options |
+|---|---|
+| `kit:water{}` | `ground`, `y`, `where = function(x, z)`, or `at` (middle of the surface), `width`, `length`, `deep = 5`. Then `family = "water"`, `bed = "sand"`, `clear = 0.45`, `murk = 9`, `shore = true`, `web = 0.7`, `glints = 0.5`, `cut = false`, `lit = false`, `swim = false` |
+| `kit:waterfall{}` | `at` (the edge, -Z pointing out), `width = 8`, `drop = 14`, `throw`, or `steps = { { drop, throw, ledge }, ... }`, `rocks` (family; builds the cliff behind it), `shoulder = 3`, `speed = 1`, `block = 0.65`, `lead = 2.4`, `fps = 10`, `foam`, `spray`, `mist`, `ripples`. Returns the model and the CFrame where it lands |
+| `kit:stream{}` | `points` or `curve` (on the surface), `width = 5`, `speed = 5`, `banks = "rock"` or `false`, `family` |
+| `kit:foam{}` | `at`, `width = 6`, `reach`, `size = 1`, `count`. Spreads toward -Z |
+| `kit:spray{}` | `at`, `width = 4`, `height = 2`, `count` |
+| `kit:ripples{}` | `at`, `radius = 5`, `from = 0.6`, `rings = 3`, `period = 3.2`, `half` |
+| `kit:waterline{}` | `at`, `size = 1`: the pale ring round a post or rock |
+| `kit:pier{}` | `points` or `curve` (top of the deck), `width = 5`, `water` (surface height), `bottom`, `gap = 7`, `family = "wood"` |
+| `kit:lily{}` | `at`, `size = 2.2`, `flower` (family) |
+| `kit:fish{}` | `path` (closed loop, 3 or more points), `length = 2.6`, `family = "koi"`, `patch = "foam"`, `speed = 2.6`, `start` 0 to 1 |
+| `kit:weed{}` | `at` (floor), `height = 5`, `blades = 4` |
+| `kit:bubbles{}` | `at` (floor), `height`, `count = 10`, `spread = 1.2`, `speed = 2.4` |
+| `kit:coral{}` | `at` (floor), `size = 3` |
+| `kit:dive{}` | `at` (centre), `size`, `murk`, `family`: marks a volume as under water |
+| `StudKit.fillWater(build, drain)` | puts Terrain water into pools made with `swim = true`, or drains it |
 
 ## StudLight
 

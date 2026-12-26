@@ -22,16 +22,21 @@
 
 local StudKit = {}
 StudKit.__index = StudKit
-StudKit.VERSION = "1.1.0"
+StudKit.VERSION = "1.2.0"
 
 local HOME = script.Parent -- StudMotion sits beside this module
 
--- Street and machinery pieces live in StudCity; say so instead of "nil value"
-local CITY = " pixelText sign pipe vent airUnit ladder building antenna lattice track slab paving crosswalk streetlight barrier cable vending steam mirror "
+-- Some pieces live in add-on modules; say which instead of "nil value"
+local ADDONS = {
+	StudCity = " pixelText sign pipe vent airUnit ladder building antenna lattice track slab paving crosswalk streetlight barrier cable vending steam mirror ",
+	StudWater = " water waterfall stream foam spray ripples waterline pier lily fish weed bubbles coral dive fillWater ",
+}
 setmetatable(StudKit, {
 	__index = function(_, key)
-		if type(key) == "string" and string.find(CITY, " " .. key .. " ", 1, true) then
-			error(("kit:%s is in StudCity. Add require(game.ReplicatedStorage.StudCity)(StudKit) first"):format(key), 2)
+		for module, names in ADDONS do
+			if type(key) == "string" and string.find(names, " " .. key .. " ", 1, true) then
+				error(("kit:%s is in %s. Add require(game.ReplicatedStorage.%s)(StudKit) first"):format(key, module, module), 2)
+			end
 		end
 		return nil
 	end,
@@ -1351,7 +1356,7 @@ function StudKit:terrain(o)
 	local function cellAt(x, z)
 		return floor((x - x0) / cell) + 1, floor((z - z0) / cell) + 1
 	end
-	local t = { model = m, cell = cell, step = step, size = V3(nx * cell, 0, nz * cell) }
+	local t = { model = m, at = at, cells = o.cells, cell = cell, step = step, size = V3(nx * cell, 0, nz * cell) }
 	function t.level(x, z)
 		return L(cellAt(x, z))
 	end
@@ -2148,6 +2153,7 @@ function StudKit:walker(o)
 			table.insert(parts, ("%.2f,%.2f,%.2f"):format(p.X, p.Y, p.Z))
 		end
 		m:SetAttribute("Path", table.concat(parts, ";"))
+		m:SetAttribute("Built", m:GetPivot())
 	end
 	m:AddTag("StudMotion")
 

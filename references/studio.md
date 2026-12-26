@@ -54,7 +54,7 @@ lune run scripts/preview/build.luau my_place.luau out
 | `out/build.rbxm` | only the models, to drag into another place |
 | `out/scene.json` | the preview |
 
-It also prints one line to run in Studio's command bar after opening the place. That sets a haze value which is too new for this route to store; the game sets it by itself when it starts.
+It also prints one line to run in Studio's command bar after opening the place. That sets a haze value which is too new for this route to store; the game sets it by itself when it starts. Builds with swimmable pools get a second line that fills them with Terrain water, which files made this way cannot hold.
 
 ### Pictures
 

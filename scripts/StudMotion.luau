@@ -10,7 +10,7 @@
 		require(game.ReplicatedStorage.StudMotion).start()
 
 	Motions, set by StudKit as attributes: spin, sway, bob, shuttle, flicker,
-	drift, walker. A "Steps" attribute (try 12) holds each pose for a beat, so a
+	drift, walker, and for water flow, splash, boil, ripple, follow. A "Steps" attribute (try 12) holds each pose for a beat, so a
 	thing moves like stop-motion instead of gliding. Keep the camera smooth.
 	Also: StudMotion.assemble(model) flies a build together block by block.
 ]]
@@ -19,7 +19,7 @@ local StudMotion = {}
 
 local TAG = "StudMotion"
 local V3, CF = Vector3.new, CFrame.new
-local sin, cos, pi, floor, max, min = math.sin, math.cos, math.pi, math.floor, math.max, math.min
+local sin, cos, pi, floor, max, min, abs = math.sin, math.cos, math.pi, math.floor, math.max, math.min, math.abs
 
 ---------------------------------------------------------------------------
 -- Pure poses: attributes + time -> offset from rest
@@ -130,6 +130,28 @@ local function kneeFor(hip, ankle, upper, lower, pole)
 	return hip + dir * along + side * out, hip + dir * d
 end
 
+-- A mover's attributes, with its path carried along if the model was moved or
+-- turned after it was built. Second value: how far it was turned.
+function StudMotion.placed(model)
+	local a = model:GetAttributes()
+	if not a.Built then
+		return a, CF()
+	end
+	local moved = model:GetPivot() * a.Built:Inverse()
+	if a.Path and (moved.Position.Magnitude > 0.01 or moved.LookVector.Z > -0.9999 or moved.UpVector.Y < 0.9999) then
+		local out = {}
+		for _, p in parsePoints(a.Path) do
+			local q = moved * p
+			table.insert(out, ("%.3f,%.3f,%.3f"):format(q.X, q.Y, q.Z))
+		end
+		a.Path = table.concat(out, ";")
+	end
+	if a.Right then
+		a.Right = moved:VectorToWorldSpace(a.Right)
+	end
+	return a, moved.Rotation
+end
+
 -- A limb hangs down its own -Y from its pivot, with its front (-Z) toward `front`
 local function limb(from, to, front)
 	local up = (from - to).Unit
@@ -143,7 +165,7 @@ end
 	Feet are planted: each footfall is worked out from where the body will be
 	halfway through that step, so feet never skate. ]]
 function StudMotion.walker(model)
-	local a = model:GetAttributes()
+	local a = StudMotion.placed(model)
 	local rest = model:GetPivot()
 	local loop
 	local pts = parsePoints(a.Path)
@@ -204,6 +226,85 @@ function StudMotion.walker(model)
 end
 
 ---------------------------------------------------------------------------
+-- Swarms: models whose blocks each move on their own (water, mostly)
+---------------------------------------------------------------------------
+StudMotion.SWARMS = { flow = true, splash = true, boil = true, ripple = true }
+
+-- Frames along a flow path, one per point; blocks slide through them
+function StudMotion.pathFrames(a)
+	local pts = parsePoints(a.Path)
+	local right = a.Right or V3(1, 0, 0)
+	local out = {}
+	for i = 1, #pts do
+		local go = (pts[min(i + 1, #pts)] - pts[max(i - 1, 1)]).Unit
+		if not a.Right then
+			local side = go:Cross(V3(0, 1, 0))
+			if side.Magnitude > 0.2 then
+				right = side.Unit
+			end
+		end
+		local up = (-go):Cross(right).Unit
+		out[i] = CFrame.fromMatrix(pts[i], up:Cross(-go).Unit, up, -go)
+	end
+	return out
+end
+
+-- Returns the parts and solve(i, t), the world CFrame of part i
+function StudMotion.swarm(model)
+	local a, turn = StudMotion.placed(model)
+	local pivot = model:GetPivot()
+	local parts, data = {}, {}
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") then
+			table.insert(parts, p)
+			table.insert(data, { rest = p.CFrame, u = p:GetAttribute("U") or 0, x = p:GetAttribute("X") or 0, y = p:GetAttribute("Y") or 0, v = turn * (p:GetAttribute("V") or V3()) })
+		end
+	end
+	if a.Motion == "flow" then
+		local frames = StudMotion.pathFrames(a)
+		return parts, function(i, t)
+			local d = data[i]
+			local s = ((d.u + t / a.Period) % 1) * (#frames - 1) + 1
+			local k = floor(s)
+			return frames[k]:Lerp(frames[min(k + 1, #frames)], s - k) * CF(d.x, d.y, 0)
+		end
+	elseif a.Motion == "splash" then
+		return parts, function(i, t)
+			local d = data[i]
+			local s = ((d.u + t / a.Period) % 1) * a.Period
+			return d.rest + d.v * s - V3(0, a.Gravity * s * s / 2, 0)
+		end
+	elseif a.Motion == "ripple" then
+		for _, d in data do
+			local flat = (d.rest.Position - pivot.Position) * V3(1, 0, 1)
+			d.dir = flat.Unit
+		end
+		return parts, function(i, t)
+			local d = data[i]
+			local u = (d.u + t / a.Period) % 1
+			local sink = max(0, (u - 0.72) / 0.28)
+			return d.rest + d.dir * ((a.Reach - a.From) * u) - V3(0, 0.45 * sink * sink, 0)
+		end
+	end
+	-- boil: neighbours move nearly together, so lines hold and foam heaves
+	return parts, function(i, t)
+		local p = data[i].rest.Position
+		local w = 2 * pi * t / a.Period
+		local ph = p.X * 0.9 + p.Z * 0.7
+		return data[i].rest + V3(a.Move.X * sin(w + ph), a.Move.Y * sin(w * 1.3 + ph * 2.1), a.Move.Z * cos(w * 0.8 + ph))
+	end
+end
+
+-- A whole model following a closed loop: fish, birds, carts
+function StudMotion.follower(a)
+	local loop = buildLoop(parsePoints(a.Path))
+	return function(t)
+		local s = a.Speed * t + (a.Start or 0) * loop.length
+		return CFrame.lookAt(loop.at(s), loop.at(s) + (loop.at(s + 0.7) - loop.at(s - 0.7)))
+	end, loop.length / a.Speed
+end
+
+---------------------------------------------------------------------------
 -- Client runtime
 ---------------------------------------------------------------------------
 
@@ -241,7 +342,7 @@ end
 
 local function buildRig(model)
 	local kind = model:GetAttribute("Motion")
-	local rig = { kind = kind, model = model, a = model:GetAttributes(), rest = model:GetPivot() }
+	local rig = { kind = kind, model = model, a = StudMotion.placed(model), rest = model:GetPivot() }
 	local p = rig.rest.Position
 	rig.phase = model:GetAttribute("Phase") or (p.X * 0.37 + p.Z * 0.23) % (2 * pi)
 	if kind == "walker" then
@@ -264,10 +365,50 @@ local function buildRig(model)
 				table.insert(rig.glow, d)
 			end
 		end
+	elseif StudMotion.SWARMS[kind] then
+		rig.parts, rig.each = StudMotion.swarm(model)
 	else
 		rig.parts, rig.offsets = ownParts(model)
+		if kind == "follow" then
+			rig.follow = StudMotion.follower(rig.a)
+		end
 	end
 	return rig
+end
+
+-- What the world looks like from inside the water, on this screen only
+local function diveView()
+	local Lighting = game:GetService("Lighting")
+	local tint, blur, saved
+	return function(box)
+		if not box then
+			if saved then
+				tint:Destroy()
+				blur:Destroy()
+				for air, values in saved do
+					for k, v in values do
+						air[k] = v
+					end
+				end
+				saved = nil
+			end
+			return
+		elseif saved then
+			return
+		end
+		tint, blur, saved = Instance.new("ColorCorrectionEffect"), Instance.new("BlurEffect"), {}
+		tint.Name, blur.Name = "StudDive", "StudDiveBlur"
+		tint.TintColor = Color3.new(1, 1, 1):Lerp(box.Color, 0.5)
+		tint.Contrast, tint.Brightness = 0.06, 0.04
+		blur.Size = 3
+		tint.Parent, blur.Parent = Lighting, Lighting
+		local air = Lighting:FindFirstChildOfClass("Atmosphere")
+		if air then
+			saved[air] = { Density = air.Density, Color = air.Color, Decay = air.Decay, Haze = air.Haze, StartDistance = air.StartDistance }
+			air.Density, air.Haze, air.StartDistance = math.clamp(6 / (box:GetAttribute("Murk") or 9), 0.4, 0.75), 2, 0
+			air.Color, air.Decay = box.Color, box.Color
+		end
+	end
 end
 
 function StudMotion.spawnBits(box)
@@ -308,6 +449,7 @@ function StudMotion.start(options)
 	local CollectionService = game:GetService("CollectionService")
 	local range = options and options.range or 320
 	local rigs, order = {}, {}
+	local dive = diveView()
 
 	local function rebuildOrder()
 		table.clear(order)
@@ -367,6 +509,15 @@ function StudMotion.start(options)
 		end
 		local t = workspace:GetServerTimeNow() % 100000
 		local eye = workspace.CurrentCamera.CFrame.Position
+		local inside
+		for _, box in CollectionService:GetTagged("StudDive") do
+			local p, s = box.CFrame:PointToObjectSpace(eye), box.Size
+			if abs(p.X) < s.X / 2 and abs(p.Y) < s.Y / 2 and abs(p.Z) < s.Z / 2 then
+				inside = box
+				break
+			end
+		end
+		dive(inside)
 		local parts, frames = {}, {}
 		local function place(list, offsets, world)
 			for i, part in list do
@@ -402,6 +553,21 @@ function StudMotion.start(options)
 					if l.world and (pose.Body.Position - eye).Magnitude < range then
 						place(l.parts, l.offsets, l.world)
 					end
+				end
+			elseif rig.each then
+				-- stepped water holds still between steps, so most frames cost nothing
+				local at = StudMotion.clock(rig.a, t)
+				if at ~= rig.last and (rig.rest.Position - eye).Magnitude < range then
+					rig.last = at
+					for i, part in rig.parts do
+						table.insert(parts, part)
+						table.insert(frames, rig.each(i, at))
+					end
+				end
+			elseif rig.kind == "follow" then
+				rig.world = rig.follow(StudMotion.clock(rig.a, t))
+				if (rig.world.Position - eye).Magnitude < range then
+					place(rig.parts, rig.offsets, rig.world)
 				end
 			elseif rig.kind == "shuttle" or (rig.rest.Position - eye).Magnitude < range or rig.parentRig then
 				local base = rig.rest
